@@ -1,0 +1,61 @@
+version: '3.8'
+services:
+  db:
+    image: postgres:latest
+    environment:
+      POSTGRES_USER: doadmin
+      POSTGRES_PASSWORD: your_password_here# Replace with actual password
+      POSTGRES_DB: defaultdb
+    ports:
+      - "5432:5432"
+    networks: 
+      - app-network
+    deploy:
+      resources:
+        limits:
+          memory: 4g  # Limit memory usage to 2GB
+        reservations:
+          memory: 1g  # Reserve 512MB memory for the service
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8001:8001"  # Expose port for the application
+    environment:
+      - NODE_ENV=production
+      - PORT=5000
+      - DATABASE_URL=postgresql://doadmin:your_password_here-postgresql-blr1-27294-do-user-17564856-0.g.db.ondigitalocean.com:25060/defaultdb?sslmode=require&connection_limit=50&pool_timeout=30000
+      - SECRET_KEY=${SECRET_KEY}
+      - JWT_EXPIRES_IN=${JWT_EXPIRES_IN}
+      - ENVIRONMENT=${ENVIRONMENT}
+    volumes:
+      - .:/usr/src/app  # Mounts the local directory to the container
+    command: ["npm", "run", "dev"]  # Starts the application
+    networks:
+      - app-network
+    depends_on:
+      - db
+    deploy:
+      resources:
+        limits:
+          memory: 6g  # Limit memory usage to 4GB
+        reservations:
+          memory: 2g  # Reserve 1GB memory for the service
+  test:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      - app  # Ensure the app service is up before running tests
+    environment:
+      - NODE_ENV=test
+      - API_URL=http://app:5000  # Use the service name and port
+    command: ["npm", "run", "test"]  # Runs the test command
+    volumes:
+      - .:/usr/src/app  # Mounts the local directory to the container
+    networks:
+      - app-network
+networks:
+  app-network:
+    driver: bridge

@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>No Objection Certificate</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: 'Times New Roman', Times, serif;
+        font-size: 14px;
+        line-height: 1.6;
+        color: #333;
+        background: #fff;
+      }
+      .certificate {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 40px 50px;
+        border: 2px solid #333;
+        position: relative;
+      }
+      .certificate::before {
+        content: '';
+        position: absolute;
+        top: 5px;
+        left: 5px;
+        right: 5px;
+        bottom: 5px;
+        border: 1px solid #666;
+        pointer-events: none;
+      }
+      .header {
+        text-align: center;
+        border-bottom: 2px solid #333;
+        padding-bottom: 20px;
+        margin-bottom: 25px;
+      }
+      .company-name {
+        font-size: 28px;
+        font-weight: bold;
+        color: #c0392b;
+        margin-bottom: 5px;
+        letter-spacing: 1px;
+      }
+      .company-tagline {
+        font-size: 12px;
+        color: #666;
+        font-style: italic;
+      }
+      .company-address {
+        font-size: 11px;
+        color: #555;
+        margin-top: 8px;
+        line-height: 1.4;
+      }
+      .ref-date-section {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 25px;
+        font-size: 13px;
+      }
+      .ref-number {
+        font-weight: bold;
+      }
+      .title-section {
+        text-align: center;
+        margin: 30px 0;
+      }
+      .title {
+        font-size: 22px;
+        font-weight: bold;
+        text-decoration: underline;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+      }
+      .subtitle {
+        font-size: 14px;
+        color: #555;
+        margin-top: 5px;
+      }
+      .to-section {
+        margin-bottom: 25px;
+      }
+      .to-section p {
+        margin: 3px 0;
+      }
+      .content {
+        text-align: justify;
+        margin: 25px 0;
+      }
+      .content p {
+        margin-bottom: 15px;
+        text-indent: 40px;
+      }
+      .loan-details-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 25px 0;
+        font-size: 13px;
+      }
+      .loan-details-table th,
+      .loan-details-table td {
+        border: 1px solid #333;
+        padding: 10px 15px;
+        text-align: left;
+      }
+      .loan-details-table th {
+        background-color: #f5f5f5;
+        font-weight: bold;
+        width: 40%;
+      }
+      .declaration {
+        background-color: #f9f9f9;
+        border: 1px solid #ddd;
+        padding: 15px;
+        margin: 25px 0;
+        font-size: 13px;
+      }
+      .declaration-title {
+        font-weight: bold;
+        margin-bottom: 10px;
+        text-decoration: underline;
+      }
+      .signature-section {
+        margin-top: 50px;
+        display: flex;
+        justify-content: space-between;
+      }
+      .signature-box {
+        text-align: center;
+        width: 45%;
+      }
+      .signature-line {
+        border-top: 1px solid #333;
+        margin-top: 60px;
+        padding-top: 10px;
+      }
+      .stamp-area {
+        text-align: right;
+        margin-top: 30px;
+      }
+      .stamp-placeholder {
+        display: inline-block;
+        width: 120px;
+        height: 120px;
+        border: 2px dashed #999;
+        border-radius: 50%;
+        text-align: center;
+        line-height: 120px;
+        font-size: 11px;
+        color: #999;
+      }
+      .footer {
+        margin-top: 40px;
+        padding-top: 20px;
+        border-top: 1px solid #ddd;
+        font-size: 11px;
+        color: #666;
+        text-align: center;
+      }
+      .footer p {
+        margin: 3px 0;
+      }
+      .watermark {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) rotate(-45deg);
+        font-size: 80px;
+        color: rgba(0, 0, 0, 0.03);
+        font-weight: bold;
+        pointer-events: none;
+        white-space: nowrap;
+      }
+      .important-note {
+        font-size: 12px;
+        color: #666;
+        font-style: italic;
+        margin-top: 20px;
+        padding: 10px;
+        background-color: #fff9e6;
+        border-left: 3px solid #f0ad4e;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="certificate">
+      <div class="watermark">JULANIA FINANCE</div>
+
+      <!-- Header Section -->
+      <div class="header">
+        <div class="company-name">JULANIA FINANCE PVT LTD</div>
+        <div class="company-tagline">Your Trusted Financial Partner</div>
+        <div class="company-address">
+          Registered Office: AG-52, Ground Floor, Shalimar Bagh, North West Delhi, Delhi – 110088<br>
+          CIN: U74899DL1994PTC062733 | Email: contact@julania.in | Phone: +91-9908112572
+        </div>
+      </div>
+
+      <!-- Reference and Date -->
+      <div class="ref-date-section">
+        <div>
+          <span class="ref-number">Ref No:</span> JFPL/NOC/<%= new Date().getFullYear() %>/<%= loanNumber %>
+        </div>
+        <div>
+          <strong>Date:</strong> <%= new Date(date).toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' }) %>
+        </div>
+      </div>
+
+      <!-- Title -->
+      <div class="title-section">
+        <div class="title">No Objection Certificate</div>
+        <div class="subtitle">(Loan Closure Confirmation)</div>
+      </div>
+
+      <!-- To Section -->
+      <div class="to-section">
+        <p><strong>To Whomsoever It May Concern</strong></p>
+      </div>
+
+      <!-- Loan Details Table -->
+      <table class="loan-details-table">
+        <tr>
+          <th>Borrower Name</th>
+          <td><%= customerName %></td>
+        </tr>
+        <tr>
+          <th>Loan Account Number</th>
+          <td><%= loanNumber %></td>
+        </tr>
+        <tr>
+          <th>Sanctioned Loan Amount</th>
+          <td>₹ <%= Number(loanAmount).toLocaleString('en-IN') %>/- (Rupees <%= numberToWords(loanAmount) %> Only)</td>
+        </tr>
+        <tr>
+          <th>Loan Disbursement Date</th>
+          <td><%= new Date(loanStartDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' }) %></td>
+        </tr>
+        <tr>
+          <th>Loan Closure Date</th>
+          <td><%= new Date(loanClosingDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' }) %></td>
+        </tr>
+        <tr>
+          <th>Outstanding Amount</th>
+          <td><strong>NIL</strong></td>
+        </tr>
+      </table>
+
+      <!-- Content -->
+      <div class="content">
+        <p>
+          This is to certify that <strong><%= customerName %></strong> (hereinafter referred to as the "Borrower")
+          had availed a loan facility from <strong>Julania Finance Pvt Ltd</strong> bearing Loan Account Number
+          <strong><%= loanNumber %></strong> for an amount of <strong>₹ <%= Number(loanAmount).toLocaleString('en-IN') %>/-</strong>
+          (Rupees <%= numberToWords(loanAmount) %> Only) which was disbursed on
+          <strong><%= new Date(loanStartDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' }) %></strong>.
+        </p>
+
+        <p>
+          We hereby confirm that the Borrower has fully repaid the entire loan amount along with all applicable
+          interest, charges, and other dues as on <strong><%= new Date(loanClosingDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' }) %></strong>.
+          The loan account stands closed and there are no outstanding dues or liabilities pending against the Borrower
+          with respect to the above-mentioned loan account.
+        </p>
+
+        <p>
+          Consequently, <strong>Julania Finance Pvt Ltd</strong> has no objection whatsoever against the Borrower
+          and hereby releases and discharges the Borrower from all obligations, claims, and liabilities arising
+          out of or in connection with the said loan facility.
+        </p>
+      </div>
+
+      <!-- Declaration -->
+      <div class="declaration">
+        <div class="declaration-title">Declaration:</div>
+        <p>
+          1. This certificate is issued upon the specific request of the Borrower for their records and for
+          submission to any financial institution, bank, or authority as may be required.<br><br>
+          2. The credit information pertaining to the above loan account shall be updated with the Credit
+          Information Companies (CIBIL, Equifax, Experian, CRIF High Mark) within 30 days from the date of
+          issuance of this certificate, reflecting the closure of the loan account.<br><br>
+          3. This certificate is valid only for the loan account number mentioned herein and does not pertain
+          to any other loan facility that the Borrower may have availed from Julania Finance Pvt Ltd.
+        </p>
+      </div>
+
+      <!-- Important Note -->
+      <div class="important-note">
+        <strong>Note:</strong> This is a system-generated document. For any discrepancy or clarification,
+        please contact our customer support at contact@julania.in within 7 days from the date of receipt.
+      </div>
+
+      <!-- Signature Section -->
+      <div class="signature-section">
+        <div class="signature-box" style="width: 100%; text-align: right;">
+          <div style="display: inline-block; text-align: center;">
+            <div style="font-family: 'Brush Script MT', cursive; font-size: 28px; color: #1a237e; margin-bottom: 5px;">
+              Arvind Baid
+            </div>
+            <div style="border-top: 1px solid #333; padding-top: 8px;">
+              <strong>Arvind Baid</strong><br>
+              <span style="font-size: 12px;">Authorized Signatory</span><br>
+              <span style="font-size: 11px; color: #666;">Julania Finance Pvt Ltd</span>
+            </div>
+            <div style="font-size: 10px; color: #888; margin-top: 5px; font-style: italic;">
+              (Digitally Signed)
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="footer">
+        <p><strong>Julania Finance Pvt Ltd</strong></p>
+        <p>Email: contact@julania.in | Website: www.julania.in</p>
+        <p>This is a computer-generated document and does not require a physical signature.</p>
+      </div>
+    </div>
+
+    <%
+    function numberToWords(num) {
+      const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine',
+        'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+      const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+
+      if (num === 0) return 'Zero';
+      if (num < 0) return 'Minus ' + numberToWords(-num);
+
+      let words = '';
+
+      if (Math.floor(num / 10000000) > 0) {
+        words += numberToWords(Math.floor(num / 10000000)) + ' Crore ';
+        num %= 10000000;
+      }
+
+      if (Math.floor(num / 100000) > 0) {
+        words += numberToWords(Math.floor(num / 100000)) + ' Lakh ';
+        num %= 100000;
+      }
+
+      if (Math.floor(num / 1000) > 0) {
+        words += numberToWords(Math.floor(num / 1000)) + ' Thousand ';
+        num %= 1000;
+      }
+
+      if (Math.floor(num / 100) > 0) {
+        words += numberToWords(Math.floor(num / 100)) + ' Hundred ';
+        num %= 100;
+      }
+
+      if (num > 0) {
+        if (num < 20) {
+          words += ones[num];
+        } else {
+          words += tens[Math.floor(num / 10)];
+          if (num % 10 > 0) {
+            words += ' ' + ones[num % 10];
+          }
+        }
+      }
+
+      return words.trim();
+    }
+    %>
+  </body>
+</html>

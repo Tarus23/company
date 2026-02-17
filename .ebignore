@@ -1,0 +1,14 @@
+node_modules/
+.git/
+.gitignore
+npm-debug.log
+Dockerfile
+README.md
+*.log
+*.zip
+.env
+.vscode/
+coverage/
+*.tgz
+tests/
+test/ 

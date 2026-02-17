@@ -1,0 +1,43 @@
+export interface IEmi {
+  emi_id?: string;
+  loan_id: string;
+  loan_no: string;
+  emi_date: Date;
+  emi_amount: number;
+  emi_status: string;
+  created_at?: Date;
+  updated_at?: Date;
+  client_id?: string | null;
+  branch?: string | null;
+  customer_id: string;
+  customer_name: string;
+  emi_count: number;
+  freq: number;
+  int_balance: number;
+  int_due: number;
+  int_paid: number;
+  interest_waiver: number;
+  loan_amount: number;
+  loan_disburse_date: Date;
+  mode_payment: string;
+  opening_principal: number;
+  paid_date: Date;
+  penal_balance: number;
+  penal_due: number;
+  penal_paid: number;
+  penal_waiver: number;
+  principal_balance: number;
+  principal_due: number;
+  principal_outstanding: number;
+  principal_paid: number;
+  principal_waiver: number;
+  ref_no?: string | null;
+  roi_percent: number;
+  state?: string | null;
+  tenure: number;
+  total_balance: number;
+  total_due: number;
+  total_paid: number;
+}
+
+export type TSelectEmi = keyof IEmi;

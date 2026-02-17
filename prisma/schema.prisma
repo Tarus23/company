@@ -1,0 +1,1435 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  extensions = [uuid_ossp(map: "uuid-ossp")]
+}
+
+model bank_statement {
+  bankstatement_id String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  customer_id      String    @db.Uuid
+  lead_id          String    @db.Uuid
+  url              String    @db.VarChar(255)
+  expires_at       DateTime  @db.Timestamptz
+  status           String    @default("PENDING") @db.VarChar(50)
+  message          String    @db.VarChar(255)
+  gen_request_id   String    @db.VarChar(50)
+  transaction_id   String?   @db.VarChar(50)
+  data             Json?     @db.Json
+  mobile           String?   @db.VarChar(20)
+  excel            String?
+  created_at       DateTime  @default(now()) @db.Timestamptz
+  updated_at       DateTime  @default(now()) @db.Timestamptz
+  client_id        String    @db.Uuid
+  customers        customers @relation(fields: [customer_id], references: [customer_id], onDelete: NoAction, onUpdate: NoAction)
+  lead             leads     @relation(fields: [lead_id], references: [lead_id], onDelete: NoAction, onUpdate: NoAction)
+  banking_by       String?  @default("DSA") @db.VarChar(10)  // Add this line
+}
+
+model address {
+  address_id  String              @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  customer_id String              @db.Uuid
+  type        address_type        @default(Current_Address)
+  address     String              @db.VarChar(255)
+  city        String              @db.VarChar(255)
+  state       String              @db.VarChar(255)
+  pincode     String              @db.VarChar(255)
+  house_type  house_types         @default(Owned)
+  status      verification_status @default(Not_Verified)
+  verified_by String?             @db.Uuid
+  created_at  DateTime            @default(now()) @db.Timestamptz
+  updated_at  DateTime            @default(now()) @db.Timestamptz
+  client_id   String              @db.Uuid
+  customers   customers           @relation(fields: [customer_id], references: [customer_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model approval {
+  approval_id            String          @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  customer_id            String          @db.Uuid
+  lead_id                String          @unique @db.Uuid
+  loan_type              loan_type       @default(payday)
+  product_type           String?         @db.VarChar(255)
+  branch                 String          @db.VarChar(255)
+  loan_amt_approved      Float           @default(0.00)
+  tenure                 Int
+  roi                    Float
+  salary_date            String?         @db.VarChar(255)
+  repay_date             DateTime        @db.Timestamptz
+  processing_fee         Float           @default(0.00)
+  conversion_fees        Float           @default(0.00)
+  gst                    Float           @default(0.00)
+  alternate_mobile       String          @db.VarChar(20)
+  official_email         String          @db.VarChar(100)
+  monthly_income         Float           @default(0.00)
+  cibil                  Int
+  status                 approval_status
+  final_remark           String?         @db.VarChar(255)
+  remark                 String?         @db.VarChar(255)
+  loan_purpose           String?         @db.VarChar(255)
+  credited_by            String          @db.Uuid
+  created_at             DateTime        @default(now()) @db.Timestamptz
+  updated_at             DateTime        @default(now()) @db.Timestamptz
+  loan_no                String?         @db.VarChar(255)
+  row_no                 Int             @default(autoincrement())
+  client_id              String          @db.Uuid
+  processing_fee_percent Float           @default(10.00)
+  conversion_fee_percent Float           @default(5.00)
+  emi_start_date         String?         @db.VarChar(255)
+  emi_tenure             Int             @default(0)
+  leads                  leads           @relation(fields: [lead_id], references: [lead_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model call_history {
+  call_history_id String      @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  customer_id     String      @db.Uuid
+  lead_id         String      @db.Uuid
+  call_type       String      @db.VarChar(255)
+  status          lead_status
+  remark          String      @db.VarChar(255)
+  callback_time   DateTime?   @db.Timestamptz
+  called_by       String      @db.Uuid
+  created_at      DateTime    @default(now()) @db.Timestamptz
+  updated_at      DateTime    @default(now()) @db.Timestamptz
+  client_id       String      @db.Uuid
+}
+
+model collection {
+  collection_id     String      @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  customer_id       String      @db.Uuid
+  lead_id           String      @db.Uuid
+  loan_no           String      @db.VarChar(255)
+  collected_amount  Float
+  penalty_amount    Float?
+  collected_mode    String      @default("Account") @db.VarChar(255)
+  collected_date    DateTime    @default(now()) @db.Timestamptz
+  collection_time   String      @db.VarChar(255)
+  reference_no      String      @unique @db.VarChar(255)
+  discount_amount   Float       @default(0.00)
+  settlement_amount Float       @default(0.00)
+  status            lead_status @default(Part_Payment)
+  remark            String      @db.VarChar(255)
+  collected_by      String      @db.Uuid
+  created_at        DateTime    @default(now()) @db.Timestamptz
+  client_id         String      @db.Uuid
+  interest_paid     Float?      @default(0.00)
+  penal_paid        Float?      @default(0.00)
+  post_principal    Float?      @default(0.00)
+  prev_principal    Float?      @default(0.00)
+  principal_paid    Float?      @default(0.00)
+  leads             leads       @relation(fields: [lead_id], references: [lead_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model customers {
+  customer_id     String              @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  name            String              @db.VarChar(100)
+  gender          genders?
+  dob             DateTime            @db.Date
+  mobile          String              @unique @db.VarChar(100)
+  email           String              @db.VarChar(100)
+  official_mail   String?             @db.VarChar(255)
+  pancard         String?             @db.VarChar(100)
+  aadhar_no       String?             @db.VarChar(100)
+  marital_status  marital_status
+  is_verified     verification_status @default(Not_Verified)
+  employee_type   employee_types      @default(Salaried)
+  created_at      DateTime            @default(now()) @db.Timestamptz
+  updated_at      DateTime            @default(now()) @db.Timestamptz
+  client_id       String              @db.Uuid
+  session_token       String?     @db.Uuid
+  session_created_at  DateTime?   @default(now()) @db.Timestamptz
+
+  aadhar          aadharkyc[]
+  address         address[]
+  bank_statement  bank_statement[]
+  credit_inquiry  credit_inquiry[]
+  customer_assets customer_assets[]
+  employer        employer[]
+  facematch       facematch[]
+  leads           leads[]
+  loan            loan[]
+  mandate         mandate[]           @relation("Customermandate")
+  pans            pan_kyc[]
+  razorpay_orders razorpay_orders[]
+  reference       reference[]
+  penny_drops     penny_drops[]
+  customer_name_match CustomerNameMatch[]
+  remarks         remarks[]
+  account         account[]
+
+    @@index([session_token], map: "idx_customers_session_token")
+}
+
+model document {
+  document_id   String              @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  customer_id   String              @db.Uuid
+  document_type document_type
+  document_url  String              @db.VarChar(1000)
+  password      String?             @db.VarChar(255)
+  status        verification_status @default(Not_Verified)
+  verified_by   String?             @db.Uuid
+  verified_date DateTime?           @db.Date
+  uploaded_by   String?             @db.Uuid
+  is_archived   Boolean             @default(false)
+  uploaded_date DateTime            @default(now()) @db.Timestamptz
+  client_id     String              @db.Uuid
+  lead_id       String?             @db.Uuid
+  isSend        Int                 @default(0)
+  ip_address    String?             @db.VarChar(50)
+}
+
+model employer {
+  employer_id                String              @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  customer_id                String              @db.Uuid
+  employer_name              String              @db.VarChar(255)
+  total_experience           String              @default("0-6 Months") @db.VarChar(255)
+  current_company_experience String              @default("0-6 Months") @db.VarChar(255)
+  address                    String              @db.VarChar(255)
+  city                       String              @db.VarChar(255)
+  state                      String              @db.VarChar(255)
+  pincode                    String              @db.VarChar(255)
+  status                     verification_status @default(Not_Verified)
+  verified_by                String?             @db.Uuid
+  created_at                 DateTime            @default(now()) @db.Timestamptz
+  updated_at                 DateTime            @default(now()) @db.Timestamptz
+  client_id                  String              @db.Uuid
+  customers                  customers           @relation(fields: [customer_id], references: [customer_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model leads {
+  lead_id                  String                      @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  customer_id              String                      @db.Uuid
+  user_id                  String?                     @db.Uuid
+  collection_user_id       String?                     @db.Uuid
+  purpose                  String                      @db.VarChar(255)
+  loan_required            String                      @db.VarChar(255)
+  tenure                   Int                         @default(5)
+  monthly_income           String                      @db.VarChar(255)
+  salary_mode              String?                     @default("salaried") @db.VarChar(200)
+  city                     String                      @db.VarChar(255)
+  state                    String                      @db.VarChar(255)
+  pincode                  String                      @db.VarChar(100)
+  status                   lead_status                 @default(Fresh_Lead)
+  utm_source               String                      @default("website") @db.VarChar(255)
+  domain_name              String?                     @db.VarChar(255)
+  ip                       String                      @db.VarChar(255)
+  created_at               DateTime                    @default(now()) @db.Timestamptz
+  updated_at               DateTime                    @default(now()) @db.Timestamptz
+  waiver_approval          waiver_approval_status_type @default(None)
+  client_id                String                      @db.Uuid
+  gclid                    String?                     @db.VarChar(255)
+  conversion_time          DateTime?                   @db.Timestamptz
+  conversion_name          String?                     @db.VarChar(255)
+  credit_manager_id        String?                     @db.Uuid
+  loan_type                loan_type                   @default(payday)
+  Company_name             String?                     @db.VarChar(255)
+  Office_Address           String?                     @db.VarChar(255)
+  aadhar_link_mobile       String?                     @db.VarChar(20)
+  alternate_mobile         String?                     @db.VarChar(20)
+  clid                     String?                     @db.VarChar(255)
+  designation              String?                     @db.VarChar(255)
+  education_qualification  String?                     @db.VarChar(255)
+  income_Received_In       String?                     @db.VarChar(255)
+  is_running_loan          Boolean                     @default(false)
+  kyc_terms_And_Conditions Json?                       @db.Json
+  lead_source              String?                     @db.VarChar(255)
+  medium                   String?                     @db.VarChar(255)
+  ppc_Campaign             String?                     @db.VarChar(255)
+  ppc_Source               String?                     @db.VarChar(255)
+  residence_type           String?                     @db.VarChar(255)
+  steps                    Int                         @default(0)
+  terms_And_Conditions     String?                     @db.VarChar(1000)
+  third_party              String?                     @db.VarChar(255)
+  work_experience          String?                     @db.VarChar(255)
+  process                  String?                     @default("MANUAL") @db.VarChar(255)
+  salary_date              String?                     @db.VarChar(255)
+  utm_content              String?                     @db.VarChar(255)
+  utm_term                 String?                     @db.VarChar(255) 
+  approval                 approval?
+  auto_decision            auto_decision[]
+  bank_statement           bank_statement[]
+  collection               collection[]
+  collection_timeline      collection_timeline[]
+  credit_inquiry           credit_inquiry[]
+  e_sign_docs              e_sign_docs[]
+  kyc_requests             kyc_requests[]
+  customers                customers                   @relation(fields: [customer_id], references: [customer_id], onDelete: NoAction, onUpdate: NoAction)
+  loan                     loan[]
+  new_e_sign_docs          new_e_sign_docs[]
+  pd_visit                 pd_visit[]
+  razorpay_orders          razorpay_orders[]           @relation("LeadOrders")
+  penny_drops              penny_drops[]
+  customer_name_match  CustomerNameMatch[]
+  remarks                  remarks[]
+  account                  account[]
+
+
+}
+
+model new_e_sign_docs {
+  e_sign_id           String      @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  lead_id             String      @db.Uuid
+  customer_id         String      @db.Uuid
+  surepass_client_id  String
+  surepass_url        String
+  signed_document_url String?
+  surepass_status     String
+  e_sign_request_by   String?     @db.Uuid
+  customer_status     user_status @default(Active)
+  status              String?     @default("requested") @db.VarChar(255)
+  created_at          DateTime    @default(now()) @db.Timestamptz
+  client_id           String      @db.Uuid
+  isSendMail          Int         @default(0)
+  leads               leads       @relation(fields: [lead_id], references: [lead_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model loan {
+  loan_id                String      @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  lead_id                String      @unique @db.Uuid
+  row_no                 Int         @default(autoincrement())
+  loan_no                String?     @unique @db.VarChar(255)
+  customer_id            String      @db.Uuid
+  loan_type              loan_type   @default(payday)
+  disbursal_amount       Float
+  disbursal_date         DateTime    @db.Timestamptz
+  disbursal_reference_no String?     @db.VarChar(255)
+  account_no             String      @db.VarChar(100)
+  account_type           String      @db.VarChar(100)
+  bank_ifsc              String      @db.VarChar(100)
+  bank                   String      @db.VarChar(255)
+  bank_branch            String      @db.VarChar(255)
+  cheque_details         String?     @db.VarChar(255)
+  pd_date                String      @db.VarChar(255)
+  pd_done_by             String?     @db.Uuid
+  processing_fee         Float       @default(0.00)
+  deduction              Float       @default(0.00)
+  remarks                String      @db.VarChar(255)
+  status                 loan_status
+  company_account_no     String      @default("") @db.VarChar(255)
+  disbursed_by           String      @db.Uuid
+  created_at             DateTime    @default(now()) @db.Timestamptz
+  updated_at             DateTime    @default(now()) @db.Timestamptz
+  waiver_request_amount  Float       @default(0)
+  client_id              String      @db.Uuid
+  waiver_request_type    String?     @db.VarChar(255)
+  conversion_fee         Float       @default(0.00)
+  emis                   emis[]
+  customers              customers   @relation(fields: [customer_id], references: [customer_id], onDelete: NoAction, onUpdate: NoAction, map: "customer_loan_fk")
+  leads                  leads       @relation(fields: [lead_id], references: [lead_id], onDelete: NoAction, onUpdate: NoAction, map: "lead_fk")
+}
+
+model reference {
+  reference_id String         @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  customer_id  String         @db.Uuid
+  relation     relation_types
+  name         String         @db.VarChar(255)
+  address      String?        @db.VarChar(255)
+  city         String?        @db.VarChar(255)
+  state        String?        @db.VarChar(255)
+  pincode      String?        @db.VarChar(255)
+  mobile       String         @db.VarChar(20)
+  created_by   String?        @db.Uuid
+  created_at   DateTime?      @default(now()) @db.Timestamptz
+  updated_at   DateTime?      @default(now()) @db.Timestamptz
+  client_id    String         @db.Uuid
+  customers    customers      @relation(fields: [customer_id], references: [customer_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model users {
+  user_id         String            @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  name            String            @db.VarChar(100)
+  email           String            @unique @db.VarChar(255)
+  mobile          String            @db.VarChar(20)
+  branch          String            @db.VarChar(255)
+  role            roles             @default(Read_only)
+  status          user_status       @default(Active)
+  created_by      String            @db.Uuid
+  allowed_mac     String?           @db.VarChar(255)
+  otp             Int?
+  otp_timestamp   String?           @db.VarChar(255)
+  created_at      DateTime          @default(now()) @db.Timestamptz
+  updated_at      DateTime          @default(now()) @db.Timestamptz
+  client_ids      String[]          @db.Uuid
+  audit_logs      audit_logs[]
+  credit_inquiry  credit_inquiry[]
+  sanction_target sanction_target[]
+  userassigned    userassigned[]
+  userreportees   userreportees[]
+  customer_name_match  CustomerNameMatch[] @relation("ApprovedByUser")
+  update_utr_logs update_utr_logs[]
+  remarks         remarks[]
+  repay_reminder_logs repay_reminder_logs[]
+}
+
+model banks {
+  bank       String   @db.VarChar(255)
+  ifsc       String   @db.VarChar(255)
+  branch     String   @db.VarChar(255)
+  address    String   @db.VarChar(255)
+  contact    String   @db.VarChar(255)
+  city       String   @db.VarChar(255)
+  district   String   @db.VarChar(255)
+  state      String   @db.VarChar(255)
+  bank_id    String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  status     Boolean
+  created_at DateTime @default(now()) @db.Timestamptz
+  updated_at DateTime @default(now()) @updatedAt @db.Timestamptz
+}
+
+model userassigned {
+  id               String  @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  user_assigned_id String  @db.Uuid
+  role             roles
+  task_assigned    Boolean @default(false)
+  client_id        String  @db.Uuid
+  users            users   @relation(fields: [user_assigned_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model userreportees {
+  id               String @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  user_reportee_id String @db.Uuid
+  user_id          String @db.Uuid
+  client_id        String @db.Uuid
+  users            users  @relation(fields: [user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model credit_report {
+  credit_report_id String  @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  lead_id          String  @db.Uuid
+  gross_income     Float[]
+  band_percent     Float
+  foir_score       Float
+  eligibile_amount Float
+  customer_id      String? @db.Uuid
+  client_id        String  @db.Uuid
+}
+
+model liabilities {
+  liabilities_id String  @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  lead_id        String  @db.Uuid
+  liability_name String  @db.VarChar(255)
+  credit         Float
+  debit          Float
+  customer_id    String? @db.Uuid
+  client_id      String  @db.Uuid
+}
+
+model branch_target {
+  bt_id       String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  target      Float
+  branch_name String   @db.VarChar(255)
+  month       String   @db.VarChar(255)
+  approved_by String   @db.Uuid
+  created_at  DateTime @default(now()) @db.Timestamptz
+  updated_at  DateTime @default(now()) @db.Timestamptz
+  client_id   String   @db.Uuid
+}
+
+model customer_assets {
+  asset_id    String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  asset_name  String    @db.VarChar(255)
+  asset_value String    @db.VarChar(255)
+  customer_id String    @db.Uuid
+  created_at  DateTime  @default(now()) @db.Timestamptz
+  updated_at  DateTime  @default(now()) @db.Timestamptz
+  client_id   String    @db.Uuid
+  customers   customers @relation(fields: [customer_id], references: [customer_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model sanction_target {
+  st_id            String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  sanction_user_id String   @db.Uuid
+  target           Float
+  month            String   @db.VarChar(255)
+  approved_by      String   @db.Uuid
+  created_at       DateTime @default(now()) @db.Timestamptz
+  updated_at       DateTime @default(now()) @db.Timestamptz
+  client_id        String   @db.Uuid
+  users            users    @relation(fields: [sanction_user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model customer_otp {
+  otp_id             String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  customer_mobile_no String   @unique @db.VarChar(100)
+  otp                Int
+  otp_timestamp      String   @db.VarChar(255)
+  client_id          String   @db.Uuid
+  createdAt          DateTime @default(now()) @db.Timestamptz
+  gclid              String?  @db.VarChar(255)
+  isOtpValid         Boolean  @default(false)
+  updatedAt          DateTime @default(now()) @updatedAt @db.Timestamptz
+  utm_source         String?  @db.VarChar(255)
+  medium             String?  @db.VarChar(255)
+  ppc_campaign       String?  @db.VarChar(255)
+  ppc_source         String?  @db.VarChar(255)
+}
+
+model kyc_requests {
+  kyc_id               String      @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  lead_id              String      @db.Uuid
+  kyc_request_id       String      @db.VarChar(255)
+  video_file_id        String?     @db.VarChar(255)
+  front_aadhar_card    String?     @db.VarChar(255)
+  back_aadhar_card     String?     @db.VarChar(255)
+  pan_card             String?     @db.VarChar(255)
+  customer_identifier  String      @db.Uuid
+  kyc_location         String?     @db.VarChar(255)
+  aadhar_dob           String?     @db.VarChar(255)
+  aadhar_no            String?     @db.VarChar(255)
+  aadhar_customer_name String?     @db.VarChar(255)
+  aadhar_father_name   String?     @db.VarChar(255)
+  aadhar_address       String?     @db.VarChar(255)
+  id_types             String?     @db.VarChar(255)
+  pan_dob              String?     @db.VarChar(255)
+  pan_no               String?     @db.VarChar(255)
+  pan_customer_name    String?     @db.VarChar(255)
+  pan_father_name      String?     @db.VarChar(255)
+  status               String?     @default("requested") @db.VarChar(255)
+  customer_status      user_status @default(Active)
+  request_by           String?     @db.Uuid
+  created_at           DateTime    @default(now()) @db.Timestamptz
+  client_id            String      @db.Uuid
+  leads                leads       @relation(fields: [lead_id], references: [lead_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model e_sign_docs {
+  e_sign_id         String      @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  lead_id           String      @db.Uuid
+  customer_id       String      @db.Uuid
+  e_sign_doc_id     String      @db.VarChar(255)
+  filename          String      @db.VarChar(255)
+  e_sign_request_by String?     @db.Uuid
+  customer_status   user_status @default(Active)
+  status            String?     @default("requested") @db.VarChar(255)
+  created_at        DateTime    @default(now()) @db.Timestamptz
+  client_id         String      @db.Uuid
+  leads             leads       @relation(fields: [lead_id], references: [lead_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model collection_timeline {
+  collection_timeline_id String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  customer_id            String   @db.Uuid
+  lead_id                String   @db.Uuid
+  related_to             String   @db.VarChar(255)
+  customer_response      String   @db.VarChar(255)
+  contacted_by           String   @db.Uuid
+  created_at             DateTime @default(now()) @db.Timestamptz
+  updated_at             DateTime @default(now()) @db.Timestamptz
+  client_id              String   @db.Uuid
+  leads                  leads    @relation(fields: [lead_id], references: [lead_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model pd_visit {
+  visit_id   String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  pd_id      String   @db.Uuid
+  lead_id    String   @db.Uuid
+  visit_date DateTime @db.Timestamptz
+  visit_time String   @db.VarChar(255)
+  client_id  String   @db.Uuid
+  leads      leads    @relation(fields: [lead_id], references: [lead_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model client {
+  client_id                      String      @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  client_name                    String      @db.VarChar(255)
+  client_logo                    String      @db.VarChar(255)
+  client_status                  user_status @default(Active)
+  created_at                     DateTime    @default(now()) @db.Timestamptz
+  updated_at                     DateTime    @default(now()) @db.Timestamptz
+  novu_key                       String?     @db.VarChar(255)
+  client_nbfc                    String?     @db.VarChar(255)
+  client_sanction_email          String?     @db.VarChar(255)
+  client_collection_email        String?     @db.VarChar(255)
+  client_info_email              String?     @db.VarChar(255)
+  client_loan_prefix             String?     @db.VarChar(255)
+  client_bank_accounts           Json[]
+  client_domain                  String?     @db.VarChar(255)
+  client_auto_disbursal_accounts Json[]
+  eligible_leads_conversion_name String?     @db.VarChar(255)
+  cashfree_integration           Boolean     @default(false)
+  cashfree_client_id             String?     @db.VarChar(255)
+  cashfree_secret_key            Json?
+  cashfree_public_key_url        String?     @db.VarChar(255)
+  client_penalty_roi             Float       @default(0.00)
+  google_sheet_key_url           String?     @db.VarChar(255)
+  google_sheet_id                String?     @db.VarChar(255)
+  loan_type                      loan_type   @default(payday)
+  default_loan_no                BigInt      @default(10000000000)
+  kyc_template_name              String?     @db.VarChar(255)
+  e_sign_id                      String?     @db.VarChar(255)
+}
+
+model auto_disbursal {
+  id             String  @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  payment_id     String  @db.VarChar(255)
+  acc_no         String  @db.VarChar(255)
+  ifsc           String  @db.VarChar(255)
+  mode           String  @db.VarChar(255)
+  payment_portal String  @db.VarChar(255)
+  disbursal_amt  Float
+  lead_id        String  @db.Uuid
+  status         String  @default("PENDING") @db.VarChar(255)
+  client_id      String  @db.Uuid
+  utr_no         String? @db.VarChar(255)
+}
+
+model audit_logs {
+  log_id     String     @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  activity   String?    @db.VarChar(1024)
+  user_id    String     @db.Uuid
+  event_type event_type @default(Audit_Access)
+  created_at DateTime   @default(now()) @db.Timestamptz
+  client_id  String     @db.Uuid
+  users      users      @relation(fields: [user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model emis {
+  emi_id                String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  loan_id               String   @db.Uuid
+  loan_no               String   @db.VarChar(255)
+  emi_date              DateTime @db.Timestamptz
+  emi_amount            Float
+  emi_status            String   @db.VarChar(255)
+  created_at            DateTime @default(now()) @db.Timestamptz
+  updated_at            DateTime @default(now()) @db.Timestamptz
+  client_id             String?  @db.VarChar(255)
+  branch                String?
+  customer_id           String   @db.VarChar(255)
+  customer_name         String
+  emi_count             Int
+  freq                  Float
+  int_balance           Float    @default(0)
+  int_due               Float
+  int_paid              Float
+  interest_waiver       Float
+  loan_amount           Float
+  loan_disburse_date    DateTime
+  mode_payment          String   @db.VarChar(255)
+  opening_principal     Float
+  paid_date             DateTime
+  penal_balance         Float    @default(0)
+  penal_due             Float
+  penal_paid            Float
+  penal_waiver          Float
+  principal_balance     Float
+  principal_due         Float
+  principal_outstanding Float
+  principal_paid        Float
+  principal_waiver      Float
+  ref_no                String?  @db.VarChar(255)
+  roi_percent           Int
+  state                 String?
+  tenure                Int
+  total_balance         Float    @default(0)
+  total_due             Float
+  total_paid            Float
+  loan                  loan     @relation(fields: [loan_id], references: [loan_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model tickets {
+  ticket_id       String           @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  ticket_number   String           @db.VarChar(255)
+  ticket_query    String           @db.VarChar(255)
+  ticket_category ticket_type
+  created_by      String           @db.Uuid
+  assigned_to     String?          @db.Uuid
+  status          ticket_status    @default(Open)
+  priority        priority_status
+  created_at      DateTime         @default(now()) @db.Timestamptz
+  updated_at      DateTime         @default(now()) @db.Timestamptz
+  client_id       String           @db.Uuid
+  ticket_comment  ticket_comment[]
+}
+
+model ticket_comment {
+  comment_id           String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  ticket_id            String   @db.Uuid
+  comment              String   @db.VarChar(255)
+  comment_by           String   @db.Uuid
+  comment_by_user_type String   @db.VarChar(255)
+  created_at           DateTime @default(now()) @db.Timestamptz
+  client_id            String   @db.Uuid
+  tickets              tickets  @relation(fields: [ticket_id], references: [ticket_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model pan_kyc {
+  pan_id                 String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  customer_id            String    @db.Uuid
+  pan_number             String    @unique @default("") @db.VarChar(20)
+  data                   Json      @db.Json
+  status                 String    @default("active")
+  client_id              String    @db.Uuid
+  created_at             DateTime  @default(now()) @db.Timestamptz
+  updated_at             DateTime  @default(now()) @updatedAt @db.Timestamptz
+  pan_aadhar_link_status Boolean   @default(false)
+  customers              customers @relation(fields: [customer_id], references: [customer_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model aadharkyc {
+  aadhar_Id     String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  customer_id   String    @db.Uuid
+  aadhar_number String    @db.VarChar(100)
+  data_aadhar   Json      @db.Json
+  status        String    @default("active")
+  service_type  String    @default("surepass") @db.VarChar(100)
+  client_id     String    @db.Uuid
+  created_at    DateTime  @default(now()) @db.Timestamptz
+  updated_at    DateTime  @default(now()) @updatedAt @db.Timestamptz
+  customers     customers @relation(fields: [customer_id], references: [customer_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model facematch {
+  face_id      String    @id @default(uuid()) @db.Uuid
+  customer_id  String    @db.Uuid
+  selfie_one   String    @db.VarChar(255)
+  aadhar_Photo String    @db.VarChar(255)
+  status       String    @default("REJECTED")
+  client_id    String    @db.Uuid
+  created_at   DateTime  @default(now()) @db.Timestamptz
+  updated_at   DateTime  @default(now()) @updatedAt @db.Timestamptz
+  customers    customers @relation(fields: [customer_id], references: [customer_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model credit_inquiry {
+  inquiry_id            String    @id @default(uuid()) @db.Uuid
+  user_id               String    @db.Uuid
+  lead_id               String    @db.Uuid
+  customer_id           String    @db.Uuid
+  report_id             String?
+  inquiry_unique_ref_no String?
+  aadhar_number         String?   @db.VarChar(100)
+  pan_number            String?   @db.VarChar(20)
+  inquiry_date          DateTime  @default(now()) @db.Timestamptz
+  status                String    @default("PENDING") @db.VarChar(50)
+  credit_score          Int?
+  data                  Json?     @db.Json
+  url                   String?   @db.VarChar(255)
+  created_at            DateTime  @default(now()) @db.Timestamptz
+  updated_at            DateTime  @default(now()) @updatedAt @db.Timestamptz
+  client_id             String    @db.Uuid
+  customers             customers @relation(fields: [customer_id], references: [customer_id], onDelete: NoAction, onUpdate: NoAction)
+  leads                 leads     @relation(fields: [lead_id], references: [lead_id], onDelete: NoAction, onUpdate: NoAction)
+  users                 users     @relation(fields: [user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model razorpay_orders {
+  order_id          String             @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  razorpay_order_id String             @unique @db.VarChar(255)
+  amount            Float
+  currency          String             @default("INR")
+  status            OrderStatus        @default(created)
+  created_at        DateTime           @default(now()) @db.Timestamptz
+  updated_at        DateTime           @default(now()) @updatedAt @db.Timestamptz
+  lead_id           String             @db.Uuid
+  customer_id       String             @db.Uuid
+  client_id         String?            @db.Uuid
+  receipt           String?            @db.VarChar(255)
+  notes             Json?              @db.Json
+  customer          customers          @relation(fields: [customer_id], references: [customer_id])
+  lead              leads              @relation("LeadOrders", fields: [lead_id], references: [lead_id])
+  payments          razorpay_payments?
+
+  @@index([customer_id])
+  @@index([lead_id])
+  @@index([razorpay_order_id])
+}
+
+model razorpay_payments {
+  payment_id          String          @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  razorpay_payment_id String          @unique @db.VarChar(255)
+  razorpay_order_id   String          @unique @db.VarChar(255)
+  razorpay_signature  String?         @db.VarChar(255)
+  amount              Float
+  status              PaymentStatus   @default(authorized)
+  payment_method      String?         @db.VarChar(50)
+  error_code          String?         @db.VarChar(100)
+  error_description   String?         @db.VarChar(255)
+  created_at          DateTime        @default(now()) @db.Timestamptz
+  updated_at          DateTime        @default(now()) @updatedAt @db.Timestamptz
+  order               razorpay_orders @relation(fields: [razorpay_order_id], references: [razorpay_order_id])
+
+  @@index([razorpay_order_id])
+  @@index([razorpay_payment_id])
+}
+
+model auto_decision {
+  decision_id                  String   @id @default(uuid()) @db.Uuid
+  lead_id                      String   @db.Uuid
+  customer_id                  String
+  inquiry_id                   String?
+  reference_id                 String?
+  cbs_stpl_v1                  String?
+  cbs_monthly_affordability_v1 String?
+  cbs_risk_grade_v1            String?
+  is_risky_customer            Boolean  @default(false)
+  score                        Int      @default(0)
+  income_calculated            Int      @default(0)
+  data                         Json?    @db.Json
+  created_at                   DateTime @default(now()) @db.Timestamptz
+  updated_at                   DateTime @default(now()) @updatedAt @db.Timestamptz
+  client_id                    String   @db.Uuid
+  decision                     String?
+  loan_amount                  String?
+  bre_amt_to_give              Int?     @default(0)
+  bre_mask_approve_bank        Int?     @default(0)
+  lead                         leads    @relation(fields: [lead_id], references: [lead_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model mandate {
+  mandate_id          String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  customer_id         String    @db.Uuid
+  mandate_customer_id String?
+  min_amount          Decimal   @db.Decimal(10, 2)
+  max_amount          Decimal   @db.Decimal(10, 2)
+  status              String?   @db.VarChar(50)
+  order_id            String?   @db.VarChar(50)
+  invoice_number      String?   @db.VarChar(50)
+  short_url           String?
+  issued_at           DateTime                    @default(now()) @db.Timestamptz
+  expire_by           DateTime?
+  valid_until         DateTime
+  remarks             String?   @db.VarChar(255)
+  token_id            String?   @db.VarChar(255)
+  token_status        String?   @db.VarChar(50)
+  token_error         String?   @db.VarChar(255)
+  webhook_payload     Json?     @db.JsonB
+  account_no          String?   @db.VarChar(100)
+  bank_ifsc           String?   @db.VarChar(20)
+  created_at               DateTime                    @default(now()) @db.Timestamptz
+  updated_at               DateTime                    @default(now()) @db.Timestamptz
+  customers           customers @relation("Customermandate", fields: [customer_id], references: [customer_id])
+
+  @@index([customer_id])
+}
+
+model scheduled_job_log {
+  schedular_id  String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  user_id       String   @db.Uuid
+  product       String?  @db.VarChar(255)
+  dpd_range     String?  @db.VarChar(255)
+  schedule_time String?  @db.VarChar(255)
+  content       String?  @db.VarChar(255)
+  frequency     String?  @db.VarChar(255)
+  action        String?  @db.VarChar(255)
+  created_at    DateTime @default(now()) @db.Timestamptz
+  updated_at    DateTime @default(now()) @db.Timestamptz
+}
+
+model api_bypass {
+  id           Int               @id @default(autoincrement())
+  api_type     String            @db.VarChar(255)
+  api_response Json              @db.Json
+  status       api_bypass_status @default(Active)
+  created_at   DateTime          @default(now()) @db.Timestamptz
+  updated_at   DateTime          @default(now()) @updatedAt @db.Timestamptz
+}
+
+model lenders {
+  lender_id    String      @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  lender_name  String      @db.VarChar(100)
+  status       user_status @default(Active)
+  last_paused  DateTime    @default(now()) @db.Timestamptz
+  restarted_at DateTime    @default(now()) @db.Timestamptz
+  started_at   DateTime    @default(now()) @db.Timestamptz
+  mid          String      @db.VarChar(100)
+  pg_name      String[]    @db.Uuid
+  created_at   DateTime    @default(now()) @db.Timestamptz
+  updated_at   DateTime    @default(now()) @db.Timestamptz
+}
+
+enum OrderStatus {
+  created
+  attempted
+  paid
+  failed
+  expired
+}
+
+enum PaymentStatus {
+  created
+  authorized
+  captured
+  refunded
+  failed
+}
+
+enum account_status {
+  Verified
+  Not_Verified @map("Not Verified")
+}
+
+enum address_type {
+  Permanent_Address @map("Permanent Address")
+  Current_Address   @map("Current Address")
+}
+
+enum approval_status {
+  Approved
+  Pending
+  Rejected
+}
+
+enum collection_collected_mode {
+  Account
+  UPI
+  Cash
+  PayTM
+  e_mandate @map("e-mandate")
+}
+
+enum collection_status {
+  Closed
+  Part_Payment @map("Part Payment")
+  Settlement
+  EMI_Closed   @map("EMI Closed")
+  EMI_Paid     @map("EMI Paid")
+  EMI_Preclose @map("EMI Preclose")
+}
+
+enum document_type {
+  PAN_Card               @map("PAN Card")
+  Aadhar_Card            @map("Aadhar Card")
+  Voter_ID               @map("Voter ID")
+  Driving_License        @map("Driving License")
+  Passport
+  Bank_Statement         @map("Bank Statement")
+  Pay_Slip               @map("Pay Slip")
+  Selfie
+  ID_Card                @map("ID Card")
+  Cheque
+  Electricity_Bill       @map("Electricity Bill")
+  Mobile_Bill            @map("Mobile Bill")
+  Other
+  Video
+  ZIP
+  Collection_Document    @map("Collection Document")
+  Sanction_Letter        @map("Sanction Letter")
+  Aa_Bank_Statement      @map("AA Bank Statement")
+  Digi_Bank_Statement    @map("Digi Bank Statement")
+  Sms_Analysis_Statement @map("Sms Analysis Statement")
+}
+
+enum employee_types {
+  Salaried
+  Self_Employee @map("Self Employee")
+  Professional
+  Not_Employed  @map("Not Employed")
+  Student
+}
+
+enum genders {
+  Male
+  Female
+}
+
+enum lead_status {
+  Fresh_Lead           @map("Fresh Lead")
+  Callback
+  Interested
+  Not_Interested       @map("Not Interested")
+  Wrong_Number         @map("Wrong Number")
+  Documents_Received   @map("Documents Received")
+  Approved
+  Bank_Update          @map("Bank Update")
+  Disbursed
+  Closed
+  Part_Payment         @map("Part Payment")
+  Settlement
+  Incomplete_Documents @map("Incomplete Documents")
+  DNC
+  Rejected
+  Not_Eligible         @map("Not Eligible")
+  Duplicate
+  Other
+  No_Answer            @map("No Answer")
+  EMI_Paid             @map("EMI Paid")
+  Less_Salary          @map("Less Salary")
+  Out_of_Range         @map("Out of Range")
+  EMI_PRECLOSE         @map("EMI PRECLOSE")
+  Sanction_Accepted    @map("Sanction Accepted By Customer")
+  Sanction_Rejected    @map("Sanction Rejected By Customer")
+  Auto_Disbursal       @map("Auto Disbursal")
+  Auto_Withdrawal      @map("Auto Withdrawal")
+}
+
+enum loan_status {
+  Disbursed
+  Bank_Update @map("Bank Update")
+  Failed
+  Refund
+}
+
+enum loan_type {
+  payday
+  emi
+}
+
+enum marital_status {
+  Married
+  Unmarried
+  Separated
+  Divorced
+}
+
+enum relation_types {
+  Father
+  Mother
+  Brother
+  Sister
+  Spouse
+  Friend
+  Relative
+  Other
+  Office_colleague @map("Office colleague")
+}
+
+enum roles {
+  Admin
+  Tele_Caller          @map("Tele Caller")
+  Credit_Manager       @map("Credit Manager")
+  Collection_Manager   @map("Collection Manager")
+  Collection_Executive @map("Collection Executive")
+  Accounts
+  Recovery_Team        @map("Recovery Team")
+  Loan_Officer         @map("Loan Officer")
+  PD_Team              @map("PD Team")
+  Read_only            @map("Read only")
+  Service
+  Marketing
+  Customer_Executive   @map("Customer Executive")
+  Disbursal_Officer    @map("Disbursal Officer")
+}
+
+enum utm_sources {
+  google
+  mobile_app
+  website
+  facebook
+  instagram
+  twitter
+  others
+}
+
+enum verification_status {
+  Verified
+  Not_Verified @map("Not Verified")
+  Rejected
+}
+
+enum bank_status {
+  Active
+  Inactive
+}
+
+enum user_status {
+  Active
+  In_Active @map("In Active")
+}
+
+enum house_types {
+  Owned
+  Rented
+  Company_Provided @map("Company Provided")
+  Parental
+}
+
+enum waiver_approval_status_type {
+  None
+  Requested
+  Rejected
+  Accepted
+}
+
+enum event_type {
+  Download
+  Upload
+  Add
+  Update
+  Delete
+  Login
+  Verify
+  Audit_Access @map("Audit Access")
+}
+
+enum ticket_type {
+  Technical
+  Account
+  Feedback
+  Change
+  Disbursment
+  Collection
+  General
+}
+
+enum priority_status {
+  Low
+  Medium
+  High
+  Super
+}
+
+enum ticket_status {
+  Open
+  In_Progress @map("In Progress")
+  Closed
+  Resolved
+}
+
+enum api_bypass_status {
+  Active
+  InActive
+}
+model penny_drops {
+  penny_id         String  @id @default(uuid()) @db.Uuid
+  lead_id          String  @db.Uuid
+  customer_id      String  @db.Uuid
+  status           String  // SUCCESS, PENDING, FAILED
+  transaction_id   String? @map("transactionId")
+  client_ref_num   String  @map("clientRefNum")
+  beneficiary_name String? @map("beneficiaryName")
+  pan_name         String? @map("panName")
+  is_name_match    Boolean @default(false) @map("isNameMatch")
+  rrn              String?
+  payment_mode     String  @map("paymentMode") // IMPS, UPIPENNY
+  matching_score   Int     @default(0) @map("matchingScore")
+  sub_code         String? @map("subCode")
+  desc             String? @map("desc")
+  recommended_action String? @map("recommendedAction")
+  ifsc                String? 
+  bank_name           String?  @map("bankName") 
+  account_number      String?  @map("accountNumber")
+  penny_type          String?  @map("pennyType")
+  created_at               DateTime                    @default(now()) @db.Timestamptz
+  updated_at               DateTime                    @default(now()) @db.Timestamptz
+
+  // Foreign key relationships
+  customers customers @relation(fields: [customer_id], references: [customer_id])
+  leads     leads     @relation(fields: [lead_id], references: [lead_id])
+}
+
+model CustomerNameMatch {
+  id     String          @id @default(uuid()) @db.Uuid
+  customer_id  String          @db.Uuid // Changed to UUID
+  lead_id      String          @db.Uuid // Changed to UUID
+  type         String           @db.VarChar(255)
+  first_name   String          @db.VarChar(255)
+  second_name  String          @db.VarChar(255)
+  percentage   Decimal         @db.Decimal(5,2) // Better than string for calculations (0.00 to 100.00)
+  status       String          @db.VarChar(255) // Using enum
+  created_at   DateTime        @default(now()) @db.Timestamptz
+  updated_at   DateTime        @updatedAt @db.Timestamptz // Auto-update timestamp
+  approved_by  String?         @db.Uuid
+  approved_at  DateTime?       @db.Timestamptz // When it was approved
+  remarks      String?         @db.Text // For additional notes/comments
+
+  
+  // Relations
+  customers customers @relation(fields: [customer_id], references: [customer_id])
+  leads     leads     @relation(fields: [lead_id], references: [lead_id])
+  approver users?    @relation("ApprovedByUser", fields: [approved_by], references: [user_id])
+
+  
+  
+  @@map("customer_name_matches")
+}
+
+model update_utr_logs {
+  id               Int      @id @default(autoincrement())
+  input_file_s3_url String?  @db.VarChar(1024)
+  error_file_s3_url String?  @db.VarChar(1024)
+  uploaded_by      String   @db.Uuid
+  created_at       DateTime @default(now()) @db.Timestamptz
+  updated_at       DateTime @updatedAt @db.Timestamptz
+
+  // Relations
+  user users @relation(fields: [uploaded_by], references: [user_id])
+
+  @@map("update_utr_logs")
+}
+
+model digilocker_webhook_data {
+  id         Int      @id @default(autoincrement())
+  json_data  Json     @db.Json
+  created_at DateTime @default(now()) @db.Timestamptz
+  updated_at DateTime @updatedAt @db.Timestamptz
+
+  @@map("digilocker_webhook_data")
+}
+model user_ip_whitelist {
+  id         String   @id @default(uuid()) @db.Uuid
+  ip         String   @unique @db.VarChar(100)
+  status     String   @default("INACTIVE")
+  created_at DateTime @default(now()) @db.Timestamptz
+  updated_at DateTime @default(now()) @updatedAt @db.Timestamptz
+}
+
+model face_match_logs {
+  id              String   @id @default(uuid()) @db.Uuid
+  client_id       String?  @db.VarChar(100)      
+  confidence      Float?                         
+  match_status    Boolean?                       
+  status_code     Int?                           
+  success         Boolean?                       
+  message         String?  @db.Text            
+  message_code    String?  @db.VarChar(50)     
+
+  customer_id     String   @db.VarChar(100)    
+  lead_id         String?  @db.VarChar(100)      
+  thirdparty_type String?  @db.VarChar(100)     
+  json_data       Json?                         
+
+  created_at      DateTime @default(now()) @db.Timestamptz
+  updated_at      DateTime @default(now()) @updatedAt @db.Timestamptz
+}
+
+model remarks {
+  remark_id  String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  customer_id String  @db.Uuid
+  lead_id     String  @db.Uuid
+  user_id     String  @db.Uuid
+  remark_type String  @db.VarChar(50)   @default("Collection") // Add default
+  remark_one  String  @db.VarChar(255)  // Standard remark selection
+  remark_two  String? @db.VarChar(300)  // Optional notes (max 300 chars)
+  created_at  DateTime @default(now()) @db.Timestamptz
+  updated_at  DateTime @updatedAt @default(now()) @db.Timestamptz 
+
+  customers customers @relation(fields: [customer_id], references: [customer_id], onDelete: NoAction, onUpdate: NoAction)
+  leads     leads     @relation(fields: [lead_id], references: [lead_id], onDelete: NoAction, onUpdate: NoAction)
+  users     users     @relation(fields: [user_id], references: [user_id])
+}
+
+model account {
+  account_id       String         @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  lead_id          String         @db.Uuid
+  customer_id      String         @db.Uuid
+  account_no       String         @db.VarChar(100)
+  bank_ifsc        String         @db.VarChar(100)
+  bank             String         @db.VarChar(255)
+  bank_branch      String         @db.VarChar(255)
+  ip               String         @db.VarChar(100)
+  status           account_status @default(Not_Verified)
+  created_at       DateTime       @default(now()) @db.Timestamptz
+  updated_at       DateTime       @updatedAt @default(now()) @db.Timestamptz
+  bank_holder_name String?        @db.VarChar(100)
+
+  leads     leads     @relation(fields: [lead_id], references: [lead_id], onDelete: NoAction, onUpdate: NoAction)
+  customers customers @relation(fields: [customer_id], references: [customer_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model surepass_logs {
+  id           String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  api_type     String   @db.VarChar(100)
+  api_response Json     @db.JsonB
+  status       Boolean  @default(false)
+  customer_id  String   @db.Uuid
+  pancard      String?  @db.VarChar(20)
+  aadharNo     String?  @db.VarChar(20)
+  mobileNo     String?  @db.VarChar(10)
+  created_at   DateTime @default(now()) @db.Timestamptz
+  updated_at   DateTime @updatedAt @default(now()) @db.Timestamptz
+}
+
+
+model PincodeList {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  circlename   String?  @db.VarChar(128)
+  regionname   String?  @db.VarChar(128)
+  divisionname String?  @db.VarChar(128)
+  officename   String?  @db.VarChar(128)
+  pincode      Int?
+  officetype   String?  @db.VarChar(128)
+  district     String?  @db.VarChar(128)
+  statename    String?  @db.VarChar(128)
+  latitude     String?  @db.VarChar(128)
+  longitude    String?  @db.VarChar(128)
+
+  @@map("pincode_list")
+}
+
+model JourneyChecks {
+  journey_check_id   String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  customer_id        String   @db.Uuid
+  lead_id            String   @db.Uuid
+  client_id          String   @db.Uuid
+
+  isCustomer         Boolean  @default(false) @map("isCustomer")
+  isLead             Boolean  @default(false) @map("isLead")
+  isPan              Boolean  @default(false) @map("isPan")
+  isAadhar           Boolean  @default(false) @map("isAadhar")
+  isPanAadharKyc     Boolean  @default(false) @map("isPanAadharKyc")
+  isPenny            Boolean  @default(false) @map("isPenny")
+  isNameMatch        Boolean  @default(false) @map("isNameMatch")
+  isEmandate         Boolean  @default(false) @map("isEmandate")
+  isCreduDecision    Boolean  @default(false) @map("isCreduDecision")
+  isApproval         Boolean  @default(false) @map("isApproval")
+  isSelfie           Boolean  @default(false) @map("isSelfie")
+  isReference        Boolean  @default(false) @map("isReference")
+  isLoan             Boolean  @default(false) @map("isLoan")
+  
+  isKfsDocument      Boolean  @default(false) @map("isKfsDocument")
+
+  failedChecks       String[] @default([])
+
+  created_at         DateTime @default(now()) @db.Timestamptz
+  updated_at         DateTime @default(now()) @db.Timestamptz
+
+  @@unique([customer_id, lead_id, client_id])
+  @@map("journey_checks")
+}
+
+model repay_reminder_logs {
+  id          String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  user_id     String   @db.Uuid
+  repay_date  DateTime @db.Date
+  total_count Int
+  template_id String   @db.VarChar(50)
+  message     String?  @db.VarChar(255)
+  created_at  DateTime @default(now()) @db.Timestamptz
+  updated_at  DateTime @default(now()) @updatedAt @db.Timestamptz
+
+  users users @relation(fields: [user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+
+model Partner {
+  partner_id    String    @id @default(uuid()) @db.Uuid
+  name          String    @db.VarChar(255)
+  email         String    @unique @db.VarChar(255)
+  utm_source    String    @unique @db.VarChar(100)
+  otp_code      String?   @db.VarChar(10)
+  otp_created_at DateTime?
+  created_at    DateTime  @default(now())
+  updated_at    DateTime  @default(now())
+
+  @@index([utm_source], name: "idx_partners_utm_source")
+}
+
+
+enum UploadType {
+  auto_nash
+  payment_link
+}
+
+model S3Upload {
+  s3_upload_id String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  lead_id      String?    @db.Uuid       // optional
+  loan_no      String?    @db.VarChar(50) // optional
+  customer_id  String?    @db.Uuid       // optional
+  client_id    String?    @db.Uuid  
+  original_key String
+  success_key  String?    // optional
+  failed_key   String?    // optional
+  uploaded_by  String     @db.Uuid
+  type         UploadType
+  repay_date   DateTime?  // optional
+  total_count  Int        @default(0)
+  success_count Int       @default(0)
+  failed_count Int        @default(0)
+  created_at   DateTime   @default(now()) @db.Timestamptz
+  updated_at   DateTime   @default(now()) @db.Timestamptz
+  cron_processed   Boolean     @default(false)
+  cron_processed_at DateTime?
+
+  auto_nash_trackings auto_nash_tracking[] 
+
+  @@map("s3_uploads")
+  
+  @@index([type])
+  @@index([lead_id])
+
+}
+
+
+
+
+model auto_nash_tracking {
+  auto_nash_id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  s3_upload_id           String    @db.Uuid
+  loan_no                String    @db.VarChar(255)
+  lead_id                String    @db.Uuid
+  customer_id            String    @db.Uuid
+  client_id              String    @db.Uuid
+  razorpay_order_id      String    @db.VarChar(255) 
+  razorpay_payment_id    String?   @db.VarChar(255)
+  razorpay_signature     String?   @db.VarChar(255)
+  recurring_status       String?   
+  recurring_api_response           Json? 
+  created_at             DateTime  @default(now()) @db.Timestamptz
+  updated_at             DateTime  @updatedAt @default(now()) @db.Timestamptz
+
+s3_upload S3Upload @relation(fields: [s3_upload_id], references: [s3_upload_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([s3_upload_id])
+  @@index([loan_no])
+}
+
+
+
+
+model WebhookLog {
+  webhook_log_id  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  webhook_name    String
+  payload         Json
+  headers         Json?
+  response_status Int?
+  response_body   Json?
+  error           String?
+  created_at      DateTime @default(now())
+  processed_at    DateTime?
+  @@map("webhook_logs")            
+  @@index([webhook_name], name: "idx_webhook_name") 
+}
+
+
+
+model mandate_logs {
+  mandate_log_id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  customer_id           String   @db.Uuid
+  lead_id               String?  @db.Uuid
+  approval_id           String?  @db.Uuid
+  approval_created_at   DateTime? @db.Timestamptz
+  mandate_skipped       Boolean   @default(false)
+  created_at            DateTime?  @default(now()) @db.Timestamptz
+  updated_at            DateTime?  @updatedAt @default(now()) @db.Timestamptz
+
+  @@index([customer_id])
+  @@index([mandate_skipped])
+}
+
+
+
+model BREResponse {
+  id              Int       @id @default(autoincrement())
+  applicationId   String    @db.VarChar(255)
+  crifData        Json?
+  apiResponse     Json?
+  apiPayload      Json?
+  apiError        String?
+  successResponse Boolean   @default(false)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([applicationId])
+  @@index([createdAt])
+  @@index([successResponse])
+  @@map("bre_response")
+}
+
+ model ContactUs {                                                                                                                                                                
+    id        Int      @id @default(autoincrement())                                                                                                                               
+    name      String   @db.VarChar(100)                                                                                                                                            
+    number    String   @db.VarChar(10)                                                                                                                                             
+    email     String   @db.VarChar(255)                                                                                                                                            
+    message   String   @db.Text                                                                                                                                                    
+    createdAt DateTime @default(now()) @map("created_at")                                                                                                                          
+    updatedAt DateTime @default(now()) @updatedAt @map("updated_at")                                                                                                               
+                                                                                                                                                                                   
+    @@index([email])                                                                                                                                                               
+    @@index([createdAt])                                                                                                                                                           
+    @@map("contact_us")                                                                                                                                                            
+  } 
+
+

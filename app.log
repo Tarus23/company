@@ -1,0 +1,24 @@
+2024-09-06T12:26:46.350Z LOG Orion is live at port 5000
+2024-09-06T12:26:55.743Z - POST /api/Pankyc/pan - Request Body: {
+  "panNumber": "LETPS6094!"
+}
+2024-09-06T12:26:55.779Z LOG [36mprisma:info[39m Starting a postgresql pool with 5 connections.
+2024-09-06T12:26:55.930Z LOG [34mprisma:query[39m SELECT "public"."customers"."customer_id", "public"."customers"."name", "public"."customers"."gender"::text, "public"."customers"."dob", "public"."customers"."mobile", "public"."customers"."email", "public"."customers"."pancard", "public"."customers"."aadhar_no", "public"."customers"."marital_status"::text, "public"."customers"."is_verified"::text, "public"."customers"."employee_type"::text, "public"."customers"."created_at", "public"."customers"."updated_at", "public"."customers"."client_id" FROM "public"."customers" WHERE ("public"."customers"."mobile" = $1 AND "public"."customers"."client_id" = $2) LIMIT $3 OFFSET $4
+2024-09-06T12:26:55.935Z - POST /api/Pankyc/pan 400 {"message":"Please enter Valid pan number"}
+2024-09-06T12:26:55.943Z POST /api/Pankyc/pan 400 195.974 ms - 43
+2024-09-06T12:27:24.858Z - POST /api/Pankyc/pan - Request Body: {
+  "panNumber": "LETPS6094!"
+}
+2024-09-06T12:27:24.868Z LOG [34mprisma:query[39m SELECT 1
+2024-09-06T12:27:24.870Z LOG [34mprisma:query[39m SELECT "public"."customers"."customer_id", "public"."customers"."name", "public"."customers"."gender"::text, "public"."customers"."dob", "public"."customers"."mobile", "public"."customers"."email", "public"."customers"."pancard", "public"."customers"."aadhar_no", "public"."customers"."marital_status"::text, "public"."customers"."is_verified"::text, "public"."customers"."employee_type"::text, "public"."customers"."created_at", "public"."customers"."updated_at", "public"."customers"."client_id" FROM "public"."customers" WHERE ("public"."customers"."mobile" = $1 AND "public"."customers"."client_id" = $2) LIMIT $3 OFFSET $4
+2024-09-06T12:27:24.900Z LOG [31mprisma:error[39m 
+Invalid `prisma.customers.findFirst()` invocation in
+C:\Users\ajay.sagar\Desktop\Gitlab\Backend\server\customer\customer.model.ts:152:43
+
+  149   phoneNo: string;
+  150   clientId: string;
+  151 }) => {
+→ 152   const response = await prisma.customers.findFirst(
+Inconsistent column data: Error creating UUID, invalid group length in group 4: expected 12, found 11
+2024-09-06T12:27:24.911Z - POST /api/Pankyc/pan 403 {"message":"Pan data already present"}
+2024-09-06T12:27:24.915Z POST /api/Pankyc/pan 403 56.156 ms - 38
